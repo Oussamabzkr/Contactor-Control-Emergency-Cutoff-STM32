@@ -1,4 +1,4 @@
-# High-Voltage Battery Contactor Control & Safety System
+# Contactor-Control & Emergency-Cutoff system using STM32
 
 A deterministic, safety-critical High-Voltage (HV) Battery Junction Box (BJB) contactor controller built on **STM32F103C8T6 (Blue Pill)** with a **Devebox STM32F407VET6** Battery Management System (BMS) simulator over a **$500\text{ kbit/s}$ CAN bus**.
 
