@@ -32,7 +32,7 @@ The **Contactor Controller** is an embedded ECU responsible for safe high-voltag
 
 ## 3. Detailed System Requirements
 
-### C-REQ-01: State Machine Execution
+### REQ-01: State Machine Execution
 
 The controller shall implement a deterministic Finite State Machine (FSM) with five distinct states: `OFF`, `PRECHARGE`, `CLOSED`, `FAULT`, and `EMERGENCY_OPEN`.
 
@@ -48,19 +48,19 @@ The controller shall implement a deterministic Finite State Machine (FSM) with f
 
   * Any State $\rightarrow$ `EMERGENCY_OPEN`: Triggered by E-Stop switch press or critical BMS fault.
 
-### C-REQ-02: Precharge Control & Sequencing
+### REQ-02: Precharge Control & Sequencing
 
 During the `PRECHARGE` state, the controller shall energize the Main Negative and Precharge contactor outputs simultaneously. The Main Positive contactor shall remain de-energized until the ADC reads $V_{precharge} \ge 90\% \times V_{pack}$.
 
-### C-REQ-03: Aux Contact Weld Detection
+### REQ-03: Aux Contact Weld Detection
 
 The controller shall continuously evaluate the physical state of contactors by comparing GPIO output commands against auxiliary switch feedback inputs. If output state and feedback state disagree for longer than $20\text{ ms}$, a contactor weld/drive fault shall be latched and transition the system to `FAULT`.
 
-### C-REQ-04: BMS CAN E2E Protection
+### REQ-04: BMS CAN E2E Protection
 
 The controller shall parse incoming BMS CAN frames adhering to S4 E2E protection protocol (4-bit rolling counter + AUTOSAR CRC-8 polynomial `0x1D`). Missing, repeated, or corrupted CAN frames occurring for 3 consecutive execution cycles ($30\text{ ms}$) shall trigger an immediate transition to `EMERGENCY_OPEN`.
 
-### C-REQ-05: Keypad Driver Interface
+### REQ-05: Keypad Driver Interface
 
 The controller shall poll the 4x4 keypad to process user commands:
 
@@ -72,7 +72,7 @@ The controller shall poll the 4x4 keypad to process user commands:
 
 * Commands to close contactors shall be ignored while the system is in `FAULT` or `EMERGENCY_OPEN`.
 
-### C-REQ-06: Task Supervision & Watchdog
+### REQ-06: Task Supervision & Watchdog
 
 The high-priority FreeRTOS `safety_task` ($5\text{ ms}$ period) shall service the Independent Watchdog (IWDG) hardware counter. If `safety_task` execution is starved or stalled for $>20\text{ ms}$, the IWDG shall reset the microcontroller, defaulting hardware pins to high-impedance safe state.
 
