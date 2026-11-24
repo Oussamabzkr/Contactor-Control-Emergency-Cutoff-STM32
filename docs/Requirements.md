@@ -90,16 +90,3 @@ Upon any state transition or fault detection event, the controller shall query t
 ### C-REQ-08: Static Memory Management
 
 All FreeRTOS tasks (`safety_monitor`, `comm_task`, `diag_task`), queues, timers, and semaphores must be allocated statically in memory (`xTaskCreateStatic`). Dynamic memory allocation (`malloc`, `pvPortMalloc`) is strictly prohibited.
-
-## 5. Verification and Traceability Matrix Plan
-
-| Req ID | Primary Verification Method | Evidence Artifact | 
-| ----- | ----- | ----- | 
-| **C-REQ-01** | Simulink Stateflow Simulation & Logic Analyzer | `simulink/state_machine_test.slx` | 
-| **C-REQ-02** | ADC Potentiometer sweep test on Blue Pill | `logs/precharge_timeout_test.log` | 
-| **C-REQ-03** | Logic analyzer capture of pin vs feedback switch | `captures/weld_fault_timing.png` | 
-| **C-REQ-04** | E2E unit test suite & CAN fault injection | `tests/test_e2e_crc.c` | 
-| **C-REQ-05** | Keypad manual input validation | `logs/keypad_cmd.log` | 
-| **C-REQ-06** | Forced task delay test (watchdog trigger) | `logs/iwdg_reset.log` | 
-| **C-REQ-07** | DS3231 I2C UART log output capture | `logs/ds3231_fault_log.txt` | 
-| **C-REQ-08** | Cppcheck / Compiler static build check | `docs/cppcheck_report.txt` | 
