@@ -11,7 +11,7 @@ The firmware enforces precharge sequencing, auxiliary contact weld detection, ha
 ```text
 +-----------------------------------+           500 kbit/s CAN           +-----------------------------------+
 |      DEVEBOX STM32F407VET6        |         (CANH / CANL + 120R)       |     STM32F103C8T6 (BLUE PILL)     |
-|        BMS & Vehicle Node         | <================================> |   HV Contactor Safety Controller  |
+|        BMS & Vehicle Node         | <================================> |        Contactor Controller       |
 |                                   |   0x100: Pack V, BMS Fault, Cmds   |                                   |
 | - WK_UP (PA0): Close/Open/Reset   |   0x200: FSM State, Aux, Bus V     | - FreeRTOS (5ms / 10ms / 100ms)   |
 | - K0    (PE4): Inject BMS Fault   |                                    | - EXTI0 E-Stop (< 5 us Cutoff)    |
@@ -46,9 +46,9 @@ The firmware enforces precharge sequencing, auxiliary contact weld detection, ha
 | **Aux Contact Feedback** | `PB3`, `PB4`, `PB5` | Input Pull-Down | Mirror contacts for `NEG`, `PRE`, `POS` (`1` = Closed) |
 | **Hardware E-Stop** | `PA0` | `EXTI0` Falling, Pull-Up | Active-Low E-Stop (`0` = Immediate hardware cutoff) |
 | **DC Bus Voltage Sense** | `PA1` (`ADC1_IN1`) | Analog Input | $0\text{–}3.3\text{ V}$ ADC scaled dynamically to $0\text{–}400.0\text{ V}$ pack voltage |
-| **4x4 Matrix Keypad Rows** | `PA2`–`PA5` | Output Push-Pull | Row scan lines `R1`–`R4` |
-| **4x4 Matrix Keypad Cols** | `PB8`–`PB11` | Input Pull-Up | Column sense lines `C1`–`C4` |
-| **CAN1 Transceiver** | `PA11` (RX), `PA12` (TX) | AF Push-Pull / Input | $500\text{ kbit/s}$ CAN (`VP230` @ $3.3\text{ V}$ or `TJA1050` @ $5\text{ V}$) |
+| **4x4 Matrix Keypad Rows** | `PA2`–`PA5` | Output Push-Pull | Row lines `R1`–`R4` |
+| **4x4 Matrix Keypad Cols** | `PB8`–`PB11` | Input Pull-Up | Column lines `C1`–`C4` |
+| **CAN1 Transceiver** | `PA11` (RX), `PA12` (TX) | AF Push-Pull / Input | $500\text{ kbit/s}$ CAN |
 | **I2C1 (RTC & EEPROM)** | `PB6` (SCL), `PB7` (SDA) | AF Open-Drain ($100\text{ kHz}$) | DS3231 (`0x68`) & AT24C32 (`0x57`) |
 | **USART1 Diagnostic Console** | `PA9` (TX), `PA10` (RX) | AF Push-Pull / Input | $115200\text{ baud}$, 8N1 serial telemetry & fault dump |
 | **RTOS Alive LED** | `PC13` | Output Push-Pull | Toggles every $5\text{ ms}$ safety cycle |
@@ -57,7 +57,7 @@ The firmware enforces precharge sequencing, auxiliary contact weld detection, ha
 
 | Peripheral / Function | Pin(s) | Description |
 | :--- | :--- | :--- |
-| **CAN1 Transceiver** | `PD0` (RX), `PD1` (TX) | $500\text{ kbit/s}$ CAN bus interface (`120 }\Omega$` bus termination) |
+| **CAN1 Transceiver** | `PD0` (RX), `PD1` (TX) | $500\text{ kbit/s}$ CAN bus interface |
 | **`WK_UP` Button** | `PA0` | Sends remote Close / Open / Reset request over CAN (`0x100`) |
 | **`K0` Button** | `PE4` | Toggles simulated BMS Critical Fault (`D2` LED indicator) |
 | **`K1` Button** | `PE3` | Pauses/Resumes `0x100` CAN transmission to test heartbeat timeout |
@@ -136,6 +136,3 @@ Records are 16 bytes each (2 records per 32-byte AT24C32 hardware page) so write
 | **T8** | **Watchdog Hang Fail-Safe** | Contactors `CLOSED` (`Out:101`), press `'#'` to lock `CommTask`. | Hardware IWDG resets MCU in $\sim 100\text{ ms}$, dropping coils to `Out:000` and printing `[BOOT WARNING] Recovered from IWDG Watchdog Reset!`. | **PASS** |
 | **T9** | **Post-IWDG State Re-Sync** | Observe reboot behavior after `#` reset under active fault vs. clear bus. | Reboots to `OFF` (`Out:000`); if BMS fault (`K0`) is still active on CAN, immediately re-enters `EMERGENCY_OPEN`; if CAN is disconnected/clear, remains `OFF` and accepts normal `WK_UP` close. | **PASS** |
 | **T10** | **EEPROM Persistence & Erase** | Log faults, remove all Blue Pill power for $5\text{ s}$, reboot, press `'C'` then `'*'`. | `'C'` restores all saved fault records & DS3231 timestamps with valid `crc8`; `'*'` erases EEPROM (`0 records`). | **PASS** |# Contactor-Control-Emergency-Cutoff-STM32
-# Contactor-Control-Emergency-Cutoff-STM32
-# Contactor-Control-Emergency-Cutoff-STM32
-# Contactor-Control-Emergency-Cutoff-STM32
