@@ -23,10 +23,12 @@ The **Contactor Controller** is an embedded ECU responsible for safe high-voltag
 * **RTC & Diagnostic Logging**: DS3231 RTC module connected via I2C to provide real-time timestamps for fault logging over UART (USART1).
 
 ## 2. Safety Architecture
-
-* **Safe State**: `EMERGENCY_OPEN` — All contactor driver outputs (Main Negative, Precharge, Main Positive) are actively de-energized (0 V / LOW output).
-
-* **Fault Tolerant Time Interval (FTTI)**: $100\text{ ms}$ total execution budget from fault event detection to complete contactor isolation.
+| Safety Goal ID | Safety Goal Description | ASIL (Ref) | Safe State | Max Fault Handling Time Interval (FHTI) |
+| :--- | :--- | :--- | :--- | :--- |
+| **SG-1** | Prevent high-voltage inrush current arcing and capacitor damage by enforcing controlled precharge. | ASIL C | De-energize all contactors (`STATE_FAULT` / `Out:000`) | $500\text{ ms}$ |
+| **SG-2** | Detect contactor welding or auxiliary feedback contact mechanical mismatch. | ASIL D | De-energize all contactors (`STATE_FAULT` / `Out:000`) | $5\text{ ms}$ (1 RTOS cycle) |
+| **SG-3** | Achieve immediate, low-latency contactor de-energization upon active Emergency Stop or critical BMS fault. | ASIL D | Hardware ISR cut / `STATE_EMERGENCY_OPEN` (`Out:000`) | $< 5\text{ }\mu\text{s}$ (E-Stop) / $\le 15\text{ ms}$ (BMS) |
+| **SG-4** | Protect against loss of CAN communication or software lockup/deadlock. | ASIL C | De-energize all contactors (`STATE_EMERGENCY_OPEN` / IWDG Reset) | $250\text{ ms}$ (CAN) / $\sim 100\text{ ms}$ (IWDG) |
 
 ### Safety Goals
 
