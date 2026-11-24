@@ -1,4 +1,4 @@
-# Item Definition and System Requirements Specification: Project C (Contactor Control)
+# Item Definition and System Requirements Specification: Contactor Control
 
 ## 1. System Overview & Item Definition
 
@@ -8,13 +8,13 @@ The **Contactor Controller** is an embedded ECU responsible for safe high-voltag
 
 * **Controller Board**: STM32F103C8T6 (Blue Pill, ARM Cortex-M3 @ 72 MHz) running FreeRTOS with static memory allocation.
 
-* **BMS Data Source**: STM32F407VET6 (Devebox) transmitting pack voltage, cell status, and fault flags over a CAN bus.
+* **BMS Data Source**: STM32F407VET6 (Devebox) transmitting pack voltage, and fault flags over a CAN bus.
 
-* **Actuators**: 3 contactor control outputs (Main Negative, Precharge, Main Positive) driven via low-voltage relays/LEDs with flyback diode protection.
+* **Actuators**: 3 contactor control outputs (Main Negative, Precharge, Main Positive) driven via low-voltage relays/LEDs.
 
 * **Auxiliary Feedback**: 3 digital inputs connected to switches representing auxiliary physical contacts for weld and driver failure detection.
 
-* **Precharge Voltage Sense**: Analog input (ADC) sampling an RC circuit or potentiometer to simulate load capacitor voltage rise.
+* **Precharge Voltage Sense**: Analog input (ADC) sampling a potentiometer to simulate load capacitor voltage rise.
 
 * **User Interface**: 4x4 Keypad providing manual driver commands (`CLOSE`, `OPEN`, `RESET`).
 
@@ -35,23 +35,6 @@ The **Contactor Controller** is an embedded ECU responsible for safe high-voltag
 | **SG-1** | De-energize high-voltage contactors immediately upon receiving an E-Stop request or critical BMS isolation fault. | `EMERGENCY_OPEN` | $\le 100\text{ ms}$ | 
 | **SG-2** | Prevent closure of the Main Positive contactor if precharge voltage fails to achieve $\ge 90\%$ of pack voltage before timeout. | `FAULT` | $\le 100\text{ ms}$ | 
 | **SG-3** | Detect contactor feedback mismatch (welded state) and lock out further closure attempts until system reset. | `FAULT` / `EMERGENCY_OPEN` | $\le 20\text{ ms}$ | 
-
-## 3. Hardware Pin Mapping (Blue Pill - STM32F103C8T6)
-
-| Function | Pin | Configuration | Notes | 
-| ----- | ----- | ----- | ----- | 
-| **Main Negative Contactor** | `PB13` | GPIO Output (Push-Pull) | Drives Relay / LED 1 | 
-| **Precharge Contactor** | `PB14` | GPIO Output (Push-Pull) | Drives Relay / LED 2 | 
-| **Main Positive Contactor** | `PB15` | GPIO Output (Push-Pull) | Drives Relay / LED 3 | 
-| **Aux Contact 1 (Main -)** | `PB3` | GPIO Input (Pull-down) | Auxiliary feedback switch | 
-| **Aux Contact 2 (Precharge)** | `PB4` | GPIO Input (Pull-down) | Auxiliary feedback switch | 
-| **Aux Contact 3 (Main +)** | `PB5` | GPIO Input (Pull-down) | Auxiliary feedback switch | 
-| **Emergency Stop Switch** | `PA0` | GPIO EXTI (Falling Edge) | Hardware interrupt for instant trip | 
-| **Precharge ADC Input** | `PA1` | ADC1 Channel 1 | Measures emulated capacitor voltage | 
-| **DS3231 I2C SCL / SDA** | `PB6` / `PB7` | I2C1 Open-Drain | Timestamp retrieval | 
-| **CAN1 RX / TX** | `PA11` / `PA12` | Alternate Function | Connects to 3.3 V CAN Transceiver | 
-| **UART1 TX / RX** | `PA9` / `PA10` | USART1 | Diagnostic logging output (USB-TTL) | 
-| **Keypad Rows / Cols** | `PA2..PA5`, `PB8..PB11` | GPIO Input/Output | Driver input matrix | 
 
 ## 4. Detailed System Requirements
 
