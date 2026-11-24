@@ -1,7 +1,7 @@
 ```mermaid
 flowchart LR
     subgraph F407["Devebox STM32F407 (BMS Simulator Node)"]
-        F407_UI["WK_UP: Close/Open/Reset<br/>K0: BMS Fault | K1: Pause CAN<br/>D2: Fault LED | D3: Heartbeat"]
+        F407_UI["WK_UP: Close/Open/Reset<br/>K0: BMS Fault   K1: Pause CAN<br/>D2: Fault LED   D3: Heartbeat"]
         F407_CAN["CAN1 Controller"]
     end
 
